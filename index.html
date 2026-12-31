@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carto-france — démo</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>carto-france</h1>
+    <p>Tuiles vectorielles de la France (métropole + outre-mer) issues d'OpenStreetMap.</p>
+  </header>
+
+  <main>
+    <section class="demo">
+      <div id="map"></div>
+      <nav id="jump" aria-label="Aller à">
+        <button data-view="2.4,46.6,5">Métropole</button>
+        <button data-view="2.35,48.86,10">Paris</button>
+        <button data-view="9.1,42.15,8">Corse</button>
+        <button data-view="-61.55,16.2,9">Guadeloupe</button>
+        <button data-view="-61.02,14.65,10">Martinique</button>
+        <button data-view="-53.1,4.0,6.5">Guyane</button>
+        <button data-view="55.53,-21.13,9.5">La Réunion</button>
+        <button data-view="45.15,-12.82,10.5">Mayotte</button>
+      </nav>
+      <p class="source">Source des tuiles : <code id="tiles-url"></code></p>
+    </section>
+
+    <section class="doc">
+      <h2>Couches disponibles</h2>
+      <p>Chaque couche se cible avec <code>"source-layer"</code> ; l'attribut
+        <code>class</code> distingue les types d'objets.</p>
+      <table>
+        <thead><tr><th>Couche</th><th>Contenu</th><th>Attributs utiles</th></tr></thead>
+        <tbody>
+          <tr><td><code>land</code> (source <code>world/</code>)</td><td>terres émergées du monde entier, basse précision (Natural Earth 1:10M) ; la mer est la couleur de fond</td><td>zooms 0 à 6, agrandis au-delà</td></tr>
+          <tr><td><code>boundary</code></td><td>limites pays, régions, départements, communes</td><td><code>admin_level</code> (2, 4, 6, 8), <code>maritime</code></td></tr>
+          <tr><td><code>place</code></td><td>villes, bourgs, villages, quartiers</td><td><code>name</code>, <code>class</code>, <code>population</code></td></tr>
+          <tr><td><code>transportation</code></td><td>routes et voies ferrées</td><td><code>class</code> (<code>motorway</code>, <code>trunk</code>, <code>primary</code>, <code>rail</code>…), <code>name</code>, <code>ref</code></td></tr>
+          <tr><td><code>water</code></td><td>lacs, plans d'eau, baies</td><td><code>class</code></td></tr>
+          <tr><td><code>waterway</code></td><td>côtes, rivières, canaux</td><td><code>class</code> (<code>coastline</code>…)</td></tr>
+          <tr><td><code>landcover</code></td><td>forêts, plages, glaciers</td><td><code>class</code> (<code>wood</code>, <code>sand</code>, <code>ice</code>)</td></tr>
+          <tr><td><code>landuse</code></td><td>zones résidentielles</td><td><code>class</code></td></tr>
+        </tbody>
+      </table>
+      <p>Zooms 0 à 14 (au-delà, MapLibre agrandit les tuiles du zoom 14 grâce à
+        <code>maxzoom: 14</code>). Pour tester d'autres tuiles sur cette page :
+        <code>?tiles=&lt;gabarit d'URL …/{z}/{x}/{y}.pbf&gt;</code>.</p>
+    </section>
+  </main>
+
+  <footer>Données © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licence ODbL. Fond mondial : <a href="https://www.naturalearthdata.com/">Natural Earth</a> (domaine public).</footer>
+
+  <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
