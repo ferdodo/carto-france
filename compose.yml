@@ -1,0 +1,347 @@
+# Build : docker compose up --build   (puis http://localhost:8080)
+# Environnement isolé : COMPOSE_ENV_NAME (nom du projet) et WEB_PORT (port hôte du front)
+# ex. COMPOSE_ENV_NAME=carto-france_ma-branche-3d54d WEB_PORT=32045 docker compose up --build -d
+# Une seule région : docker compose build bretagne
+# Les régions se buildent en série : chacune attend la précédente (additional_contexts
+# `previous: service:<région>`), ce qui évite de saturer la RAM. Builder une région
+# construit donc aussi les précédentes.
+
+name: ${COMPOSE_ENV_NAME:-carto-france}
+
+x-region: &region
+  profiles: [build]
+  build: &region-build
+    additional_contexts:
+      osmium: service:osmium
+
+services:
+  osmium:
+    build: ./osmium
+    image: carto-france/osmium:${COMPOSE_ENV_NAME:-latest}
+    profiles: [build]
+
+  alsace:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/alsace
+    image: carto-france/region-alsace:${COMPOSE_ENV_NAME:-latest}
+
+  aquitaine:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/aquitaine
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:alsace
+    image: carto-france/region-aquitaine:${COMPOSE_ENV_NAME:-latest}
+
+  auvergne:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/auvergne
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:aquitaine
+    image: carto-france/region-auvergne:${COMPOSE_ENV_NAME:-latest}
+
+  basse-normandie:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/basse-normandie
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:auvergne
+    image: carto-france/region-basse-normandie:${COMPOSE_ENV_NAME:-latest}
+
+  bourgogne:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/bourgogne
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:basse-normandie
+    image: carto-france/region-bourgogne:${COMPOSE_ENV_NAME:-latest}
+
+  bretagne:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/bretagne
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:bourgogne
+    image: carto-france/region-bretagne:${COMPOSE_ENV_NAME:-latest}
+
+  centre:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/centre
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:bretagne
+    image: carto-france/region-centre:${COMPOSE_ENV_NAME:-latest}
+
+  champagne-ardenne:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/champagne-ardenne
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:centre
+    image: carto-france/region-champagne-ardenne:${COMPOSE_ENV_NAME:-latest}
+
+  corse:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/corse
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:champagne-ardenne
+    image: carto-france/region-corse:${COMPOSE_ENV_NAME:-latest}
+
+  franche-comte:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/franche-comte
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:corse
+    image: carto-france/region-franche-comte:${COMPOSE_ENV_NAME:-latest}
+
+  guadeloupe:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/guadeloupe
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:franche-comte
+    image: carto-france/region-guadeloupe:${COMPOSE_ENV_NAME:-latest}
+
+  guyane:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/guyane
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:guadeloupe
+    image: carto-france/region-guyane:${COMPOSE_ENV_NAME:-latest}
+
+  haute-normandie:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/haute-normandie
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:guyane
+    image: carto-france/region-haute-normandie:${COMPOSE_ENV_NAME:-latest}
+
+  ile-de-france:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/ile-de-france
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:haute-normandie
+    image: carto-france/region-ile-de-france:${COMPOSE_ENV_NAME:-latest}
+
+  languedoc-roussillon:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/languedoc-roussillon
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:ile-de-france
+    image: carto-france/region-languedoc-roussillon:${COMPOSE_ENV_NAME:-latest}
+
+  limousin:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/limousin
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:languedoc-roussillon
+    image: carto-france/region-limousin:${COMPOSE_ENV_NAME:-latest}
+
+  lorraine:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/lorraine
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:limousin
+    image: carto-france/region-lorraine:${COMPOSE_ENV_NAME:-latest}
+
+  martinique:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/martinique
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:lorraine
+    image: carto-france/region-martinique:${COMPOSE_ENV_NAME:-latest}
+
+  mayotte:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/mayotte
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:martinique
+    image: carto-france/region-mayotte:${COMPOSE_ENV_NAME:-latest}
+
+  midi-pyrenees:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/midi-pyrenees
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:mayotte
+    image: carto-france/region-midi-pyrenees:${COMPOSE_ENV_NAME:-latest}
+
+  nord-pas-de-calais:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/nord-pas-de-calais
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:midi-pyrenees
+    image: carto-france/region-nord-pas-de-calais:${COMPOSE_ENV_NAME:-latest}
+
+  pays-de-la-loire:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/pays-de-la-loire
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:nord-pas-de-calais
+    image: carto-france/region-pays-de-la-loire:${COMPOSE_ENV_NAME:-latest}
+
+  picardie:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/picardie
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:pays-de-la-loire
+    image: carto-france/region-picardie:${COMPOSE_ENV_NAME:-latest}
+
+  poitou-charentes:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/poitou-charentes
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:picardie
+    image: carto-france/region-poitou-charentes:${COMPOSE_ENV_NAME:-latest}
+
+  provence-alpes-cote-d-azur:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/provence-alpes-cote-d-azur
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:poitou-charentes
+    image: carto-france/region-provence-alpes-cote-d-azur:${COMPOSE_ENV_NAME:-latest}
+
+  reunion:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/reunion
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:provence-alpes-cote-d-azur
+    image: carto-france/region-reunion:${COMPOSE_ENV_NAME:-latest}
+
+  rhone-alpes:
+    <<: *region
+    build:
+      <<: *region-build
+      context: ./regions/rhone-alpes
+      additional_contexts:
+        osmium: service:osmium
+        previous: service:reunion
+    image: carto-france/region-rhone-alpes:${COMPOSE_ENV_NAME:-latest}
+
+  tiles:
+    build:
+      context: ./tiles
+      additional_contexts:
+        osmium: service:osmium
+        alsace: service:alsace
+        aquitaine: service:aquitaine
+        auvergne: service:auvergne
+        basse-normandie: service:basse-normandie
+        bourgogne: service:bourgogne
+        bretagne: service:bretagne
+        centre: service:centre
+        champagne-ardenne: service:champagne-ardenne
+        corse: service:corse
+        franche-comte: service:franche-comte
+        guadeloupe: service:guadeloupe
+        guyane: service:guyane
+        haute-normandie: service:haute-normandie
+        ile-de-france: service:ile-de-france
+        languedoc-roussillon: service:languedoc-roussillon
+        limousin: service:limousin
+        lorraine: service:lorraine
+        martinique: service:martinique
+        mayotte: service:mayotte
+        midi-pyrenees: service:midi-pyrenees
+        nord-pas-de-calais: service:nord-pas-de-calais
+        pays-de-la-loire: service:pays-de-la-loire
+        picardie: service:picardie
+        poitou-charentes: service:poitou-charentes
+        provence-alpes-cote-d-azur: service:provence-alpes-cote-d-azur
+        reunion: service:reunion
+        rhone-alpes: service:rhone-alpes
+        previous: service:world
+    image: carto-france/tiles:${COMPOSE_ENV_NAME:-latest}
+    profiles: [build]
+
+  # Fond de carte mondial terre/mer (Natural Earth, basse précision) : /world/{z}/{x}/{y}.pbf
+  world:
+    build:
+      context: ./world
+      additional_contexts:
+        previous: service:rhone-alpes
+    image: carto-france/world:${COMPOSE_ENV_NAME:-latest}
+    profiles: [build]
+
+  # Démo MapLibre + mode d'emploi + tuiles tiles/{z}/{x}/{y}.pbf (contenu de la branche gh-pages)
+  front:
+    build:
+      context: ./front
+      args:
+        ENV_NAME: ${COMPOSE_ENV_NAME:-carto-france}
+      additional_contexts:
+        tiles: service:tiles
+        world: service:world
+    image: carto-france/front:${COMPOSE_ENV_NAME:-latest}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    restart: unless-stopped

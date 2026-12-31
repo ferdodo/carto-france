@@ -1,0 +1,38 @@
+# Suppression de l'environnement de test de la branche quand la PR est fermée (mergée ou non).
+name: Supprimer l'environnement à la fermeture de la PR
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  teardown:
+    name: docker compose down (PR fermée)
+    runs-on: linux-docker
+    steps:
+      - name: Checkout
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "$REPO_URL"
+          git fetch -q --depth=1 origin "$SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Supprimer l'environnement
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME="$(scripts/derive-env-name.sh "$BRANCH")"
+          # COMPOSE_ENV_NAME doit être défini : sinon les tags resolus seraient :latest
+          # (images partagées) au lieu de ceux de cet environnement.
+          export COMPOSE_ENV_NAME="$NAME"
+          # --profile '*' : inclut les services des profils (build) ; --rmi all : supprime
+          # les images taguées avec le nom de cet environnement uniquement.
+          docker compose --profile '*' -p "$NAME" down --remove-orphans --volumes --rmi all
+          echo "Environnement supprimé : $NAME"
